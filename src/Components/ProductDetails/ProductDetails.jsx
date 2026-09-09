@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import emailjs from "@emailjs/browser";
+
+
 import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { FiDroplet, FiChevronRight, FiCheck, FiHome } from "react-icons/fi";
 import { LazyLoadImage } from "react-lazy-load-image-component";
@@ -292,7 +295,40 @@ const ProductDetails = () => {
     location.pathname.includes("newconstruction") ||
     location.pathname.includes("repair") ||
     location.pathname.includes("remover");
+// =============================================
+const form = useRef(null);
+const [showQuote, setShowQuote] = useState(false);
+const [isSending, setIsSending] = useState(false);
+const [sent, setSent] = useState(false);
 
+const sendEmail = async (e) => {
+  e.preventDefault();
+
+  if (!form.current) return;
+
+  setIsSending(true);
+
+  try {
+    await emailjs.sendForm(
+      "service_2hkc8u8",
+      "template_3wjfacu",
+      form.current,
+      "jpez9azGNJatkyjQE"
+    );
+
+    setSent(true);
+    form.current.reset();
+
+    setTimeout(() => {
+      setSent(false);
+    }, 4000);
+  } catch (error) {
+    console.error("EmailJS Error:", error);
+    alert("Failed to send message. Please try again.");
+  } finally {
+    setIsSending(false);
+  }
+};
   return (
     <section>
       {/* HEADER */}
@@ -446,11 +482,114 @@ const ProductDetails = () => {
         </div>
 
         {/* BUTTON */}
-        <button className="mt-10 bg-[#0057A3] text-white px-12 py-4 
+        <button onClick={() => setShowQuote(true)}
+        className="mt-10 bg-[#0057A3] text-white px-12 py-4 
                            rounded-2xl font-semibold shadow-lg hover:bg-[#004680] 
                            hover:shadow-xl transition-all duration-300 tracking-wide text-lg">
           Find a Dealer
         </button>
+         {showQuote && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+              <div className="w-full max-w-md bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl shadow-2xl relative p-6 animate-scaleIn">
+                {/* Close button */}
+                <button
+                  onClick={() => setShowQuote(false)}
+                  className="absolute top-3 right-3 text-white text-2xl hover:scale-110 transition"
+                >
+                  ✕
+                </button>
+
+                {/* Title */}
+                <h2 className="text-white text-2xl font-bold text-center mb-2">
+                  Request a Quote
+                </h2>
+                <p className="text-white/80 text-sm text-center mb-6">
+                  Please share your details and we’ll contact you shortly
+                </p>
+
+                {/* Form */}
+                <form ref={form} onSubmit={sendEmail} className="space-y-4">
+                  <input
+                    type="text"
+                    name="name" // ✅ required for EmailJS
+                    placeholder="Your Name"
+                    required
+                    className="w-full px-4 py-3 rounded-lg bg-white/10 text-white placeholder-white/70 outline-none border border-white/20 focus:border-white"
+                  />
+
+                  <input
+                    type="tel"
+                    name="mobile" // ✅ required
+                    placeholder="Your Phone Number"
+                    required
+                    className="w-full px-4 py-3 rounded-lg bg-white/10 text-white placeholder-white/70 outline-none border border-white/20 focus:border-white"
+                  />
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <select
+                      name="dlocation" // ✅ required
+                      required
+                      className="px-4 py-3 rounded-lg bg-white/10 text-white outline-none border border-white/20"
+                    >
+                      <option value="" className="text-black">
+                        Dealer / Depo
+                      </option>
+                      <option value="Dealer" className="text-black">
+                        Dealer
+                      </option>
+                      <option value="Depo" className="text-black">
+                        Depo
+                      </option>
+                    </select>
+
+                    <select
+                      type="text"
+                      name="district" // ✅ required
+                      required
+                      className="px-4 py-3 rounded-lg bg-white/10 text-white outline-none border border-white/20"
+                    >
+                      <option value="" className="text-black">
+                        District
+                      </option>
+                      <option value="Dhaka" className="text-black">
+                        Dhaka
+                      </option>
+                      <option value="Chattogram" className="text-black">
+                        Chattogram
+                      </option>
+                      <option value="Rajshahi" className="text-black">
+                        Rajshahi
+                      </option>
+                    </select>
+                  </div>
+
+                  <label className="flex items-start gap-2 text-white text-sm">
+                    <input
+                      type="checkbox"
+                      required
+                      className="mt-1 accent-white"
+                    />
+                    I consent to receiving calls based on the information
+                    provided above.
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={isSending}
+                    className="w-full bg-white text-blue-700 font-semibold py-3 rounded-lg hover:bg-gray-100 transition disabled:opacity-60"
+                  >
+                    {isSending ? "Sending..." : "Submit"}
+                  </button>
+
+                  {sent && (
+                    <p className="text-green-300 text-sm text-center">
+                      ✅ Your request has been sent successfully!
+                    </p>
+                  )}
+                </form>
+              </div>
+            </div>
+          )}
       </div>
 
       {/* RIGHT PRODUCT DETAILS */}
